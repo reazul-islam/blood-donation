@@ -136,6 +136,30 @@ function require_admin() {
 
 // ---------- Donation rules ----------
 
+// Show a date like "10 Dec 2026" (empty value gives the fallback text)
+function format_date($date, $fallback = '-') {
+    if (!$date) {
+        return $fallback;
+    }
+    return date('j M Y', strtotime($date));
+}
+
+// Show a time like "02:30 PM" (empty value gives the fallback text)
+function format_time($time, $fallback = '') {
+    if (!$time) {
+        return $fallback;
+    }
+    return date('h:i A', strtotime($time));
+}
+
+// Show a date and time like "10 Dec 2026, 02:30 PM"
+function format_datetime($datetime, $fallback = '-') {
+    if (!$datetime) {
+        return $fallback;
+    }
+    return date('j M Y, h:i A', strtotime($datetime));
+}
+
 // Date (Y-m-d) when the donor can donate again, or null if never donated
 function next_donation_date($last_donation_date) {
     if (!$last_donation_date) {
@@ -191,7 +215,7 @@ function get_open_requests($group, $area_id, $limit) {
 
     $sql = 'SELECT r.*, a.name AS area_name, u.name AS seeker_name, u.mobile_no AS seeker_mobile,
                    (SELECT COUNT(*) FROM donation_requests_transactions t
-                    WHERE t.donation_request_id = r.id AND t.status = ' . TX_ACCEPTED . ') AS accepted_count
+                    WHERE t.donation_request_id = r.id AND t.status IN (' . TX_ACCEPTED . ', ' . TX_COMPLETED . ')) AS accepted_count
             FROM donation_requests r
             JOIN areas a ON a.id = r.area_id
             JOIN users u ON u.id = r.blood_seeker_id
@@ -219,7 +243,7 @@ function get_open_requests($group, $area_id, $limit) {
 // Did this user already accept this request?
 function has_accepted($user_id, $request_id) {
     global $pdo;
-    $stmt = $pdo->prepare('SELECT COUNT(*) FROM donation_requests_transactions WHERE doner_id = ? AND donation_request_id = ? AND status = ' . TX_ACCEPTED);
+    $stmt = $pdo->prepare('SELECT COUNT(*) FROM donation_requests_transactions WHERE doner_id = ? AND donation_request_id = ? AND status IN (' . TX_ACCEPTED . ', ' . TX_COMPLETED . ')');
     $stmt->execute([$user_id, $request_id]);
     return $stmt->fetchColumn() > 0;
 }
@@ -246,8 +270,9 @@ function can_accept_request($user, $r) {
     return !has_accepted($user['id'], $r['id']);
 }
 
-// Set the request status from the number of accepted donors:
-// none = pending, some = ongoing, enough = accepted. Completed/cancelled stay as they are.
+// Set the request status from the donors so far:
+// none = pending, some = ongoing, enough accepted = accepted, enough donated = completed.
+// Cancelled requests stay as they are.
 function refresh_request_status($request_id) {
     global $pdo;
 
@@ -258,13 +283,16 @@ function refresh_request_status($request_id) {
         return;
     }
 
-    $stmt = $pdo->prepare('SELECT COUNT(*) FROM donation_requests_transactions WHERE donation_request_id = ? AND status = ' . TX_ACCEPTED);
+    // Donors who still plan to donate, and donors who already donated
+    $stmt = $pdo->prepare('SELECT SUM(status = ' . TX_ACCEPTED . '), SUM(status = ' . TX_COMPLETED . ') FROM donation_requests_transactions WHERE donation_request_id = ?');
     $stmt->execute([$request_id]);
-    $accepted = $stmt->fetchColumn();
+    [$accepted, $completed] = array_map('intval', $stmt->fetch(PDO::FETCH_NUM));
 
-    if ($accepted == 0) {
+    if ($completed >= $request['quantity']) {
+        $new_status = REQ_COMPLETED;
+    } elseif ($accepted + $completed == 0) {
         $new_status = REQ_PENDING;
-    } elseif ($accepted >= $request['quantity']) {
+    } elseif ($accepted + $completed >= $request['quantity']) {
         $new_status = REQ_ACCEPTED;
     } else {
         $new_status = REQ_ONGOING;
@@ -294,7 +322,7 @@ function notify_matching_donors($request_id, $seeker_id, $group, $date, $area_na
     $stmt->execute([$group, USER_ACTIVE, $seeker_id]);
     $donors = $stmt->fetchAll();
 
-    $message = $group . ' blood needed in ' . $area_name . ' on ' . $date . '.';
+    $message = $group . ' blood needed in ' . $area_name . ' on ' . format_date($date) . '.';
     $insert = $pdo->prepare('INSERT INTO notifications (user_id, donation_request_id, message) VALUES (?, ?, ?)');
 
     foreach ($donors as $donor) {
@@ -330,7 +358,7 @@ function request_card($r, $viewer, $highlight_id = 0) {
     </div>
     <h3 class="mt-4 font-semibold text-gray-900"><?= e($r['patient_problem'] ?: 'Blood needed') ?></h3>
     <p class="mt-2 text-sm text-gray-500"><?= e($r['quantity']) ?> bag(s) needed &middot; <?= e($still_needed) ?> more donor(s) wanted</p>
-    <p class="text-sm text-gray-500"><?= e($r['area_name']) ?> &middot; <?= e($r['donation_date']) ?><?= $r['time'] ? ' at ' . e(substr($r['time'], 0, 5)) : '' ?></p>
+    <p class="text-sm text-gray-500"><?= e($r['area_name']) ?> &middot; <?= e(format_date($r['donation_date'])) ?><?= $r['time'] ? ' at ' . e(format_time($r['time'])) : '' ?></p>
     <p class="mt-1 text-xs text-gray-400">Requested by <?= e($r['seeker_name']) ?></p>
 
     <div class="mt-4">
@@ -378,7 +406,7 @@ function donor_card($d, $viewer) {
           <span class="rounded-full bg-blue-100 px-2.5 py-0.5 text-xs font-semibold text-blue-700">Verified</span>
         <?php } ?>
       </div>
-      <span class="text-xs text-gray-400">Last donated: <?= e($d['last_donation_date'] ?: 'never') ?></span>
+      <span class="text-xs text-gray-400">Last donated: <?= e(format_date($d['last_donation_date'], 'never')) ?></span>
     </div>
     <?php if ($viewer) { ?>
       <a href="tel:<?= e($d['mobile_no']) ?>" class="mt-4 block rounded-lg border border-brand-600 px-4 py-2 text-center text-sm font-semibold text-brand-600 hover:bg-brand-50">Call <?= e($d['mobile_no']) ?></a>

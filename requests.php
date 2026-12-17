@@ -64,7 +64,7 @@ require 'includes/header.php';
       </div>
     </form>
 
-    <div class="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+    <div class="mt-6 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
       <?php foreach ($requests as $r) { request_card($r, $viewer, $highlight_id); } ?>
     </div>
 

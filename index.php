@@ -106,7 +106,7 @@ require 'includes/header.php';
         <h2 class="text-3xl font-bold text-gray-900">Open blood requests</h2>
         <a href="requests.php" class="text-sm font-semibold text-brand-600 hover:underline">View all &rarr;</a>
       </div>
-      <div class="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+      <div class="mt-8 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
         <?php foreach ($latest_requests as $r) { request_card($r, $viewer); } ?>
       </div>
       <?php if (count($latest_requests) === 0) { ?>
