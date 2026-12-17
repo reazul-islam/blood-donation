@@ -215,7 +215,7 @@ function get_open_requests($group, $area_id, $limit) {
 
     $sql = 'SELECT r.*, a.name AS area_name, u.name AS seeker_name, u.mobile_no AS seeker_mobile,
                    (SELECT COUNT(*) FROM donation_requests_transactions t
-                    WHERE t.donation_request_id = r.id AND t.status = ' . TX_ACCEPTED . ') AS accepted_count
+                    WHERE t.donation_request_id = r.id AND t.status IN (' . TX_ACCEPTED . ', ' . TX_COMPLETED . ')) AS accepted_count
             FROM donation_requests r
             JOIN areas a ON a.id = r.area_id
             JOIN users u ON u.id = r.blood_seeker_id
@@ -243,7 +243,7 @@ function get_open_requests($group, $area_id, $limit) {
 // Did this user already accept this request?
 function has_accepted($user_id, $request_id) {
     global $pdo;
-    $stmt = $pdo->prepare('SELECT COUNT(*) FROM donation_requests_transactions WHERE doner_id = ? AND donation_request_id = ? AND status = ' . TX_ACCEPTED);
+    $stmt = $pdo->prepare('SELECT COUNT(*) FROM donation_requests_transactions WHERE doner_id = ? AND donation_request_id = ? AND status IN (' . TX_ACCEPTED . ', ' . TX_COMPLETED . ')');
     $stmt->execute([$user_id, $request_id]);
     return $stmt->fetchColumn() > 0;
 }
@@ -270,8 +270,9 @@ function can_accept_request($user, $r) {
     return !has_accepted($user['id'], $r['id']);
 }
 
-// Set the request status from the number of accepted donors:
-// none = pending, some = ongoing, enough = accepted. Completed/cancelled stay as they are.
+// Set the request status from the donors so far:
+// none = pending, some = ongoing, enough accepted = accepted, enough donated = completed.
+// Cancelled requests stay as they are.
 function refresh_request_status($request_id) {
     global $pdo;
 
@@ -282,13 +283,16 @@ function refresh_request_status($request_id) {
         return;
     }
 
-    $stmt = $pdo->prepare('SELECT COUNT(*) FROM donation_requests_transactions WHERE donation_request_id = ? AND status = ' . TX_ACCEPTED);
+    // Donors who still plan to donate, and donors who already donated
+    $stmt = $pdo->prepare('SELECT SUM(status = ' . TX_ACCEPTED . '), SUM(status = ' . TX_COMPLETED . ') FROM donation_requests_transactions WHERE donation_request_id = ?');
     $stmt->execute([$request_id]);
-    $accepted = $stmt->fetchColumn();
+    [$accepted, $completed] = array_map('intval', $stmt->fetch(PDO::FETCH_NUM));
 
-    if ($accepted == 0) {
+    if ($completed >= $request['quantity']) {
+        $new_status = REQ_COMPLETED;
+    } elseif ($accepted + $completed == 0) {
         $new_status = REQ_PENDING;
-    } elseif ($accepted >= $request['quantity']) {
+    } elseif ($accepted + $completed >= $request['quantity']) {
         $new_status = REQ_ACCEPTED;
     } else {
         $new_status = REQ_ONGOING;

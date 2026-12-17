@@ -44,10 +44,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $stmt = $pdo->prepare('UPDATE donation_requests_transactions SET status = ? WHERE donation_request_id = ? AND status = ?');
             $stmt->execute([TX_COMPLETED, $id, TX_ACCEPTED]);
 
-            $stmt = $pdo->prepare('UPDATE donation_requests SET status = ? WHERE id = ?');
-            $stmt->execute([REQ_COMPLETED, $id]);
+            // Completed only when all requested bags are donated, otherwise it stays open
+            refresh_request_status($id);
 
-            set_flash('success', 'Request marked as completed. Thank you to all donors!');
+            $stmt = $pdo->prepare('SELECT status FROM donation_requests WHERE id = ?');
+            $stmt->execute([$id]);
+            if ($stmt->fetchColumn() == REQ_COMPLETED) {
+                set_flash('success', 'Request completed. Thank you to all donors!');
+            } else {
+                set_flash('success', 'Donation confirmed. The request stays open until all bags are donated.');
+            }
         }
     }
 
@@ -112,7 +118,7 @@ require 'includes/header.php';
     <h1 class="text-3xl font-bold text-gray-900">Hello, <?= e(explode(' ', $user['name'])[0]) ?>!</h1>
     <p class="mt-1 text-gray-500">Thank you for being part of Blood Care.</p>
 
-    <div class="mt-8 grid gap-6 lg:grid-cols-3">
+    <div class="mt-8 grid grid-cols-1 gap-6 lg:grid-cols-3">
       <!-- Profile card -->
       <section class="self-start rounded-2xl bg-white p-6 shadow-sm">
         <div class="flex items-center gap-4">
@@ -156,7 +162,7 @@ require 'includes/header.php';
 
       <div class="space-y-6 lg:col-span-2">
         <!-- Stats -->
-        <div class="grid gap-4 sm:grid-cols-3">
+        <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
           <div class="rounded-2xl bg-white p-5 shadow-sm"><p class="text-sm text-gray-500">Completed donations</p><p class="mt-1 text-3xl font-extrabold text-brand-600"><?= e($total_donations) ?></p></div>
           <div class="rounded-2xl bg-white p-5 shadow-sm"><p class="text-sm text-gray-500">Lives saved (up to)</p><p class="mt-1 text-3xl font-extrabold text-brand-600"><?= e($total_donations * 3) ?></p></div>
           <div class="rounded-2xl bg-white p-5 shadow-sm">
@@ -179,9 +185,16 @@ require 'includes/header.php';
           <ul class="mt-4 divide-y divide-gray-100 text-sm">
             <?php foreach ($my_requests as $r) {
                 // Donors who accepted this request
-                $stmt = $pdo->prepare('SELECT u.name, u.mobile_no FROM donation_requests_transactions t JOIN users u ON u.id = t.doner_id WHERE t.donation_request_id = ? AND t.status IN (?, ?)');
+                $stmt = $pdo->prepare('SELECT u.name, u.mobile_no, t.status AS tx_status FROM donation_requests_transactions t JOIN users u ON u.id = t.doner_id WHERE t.donation_request_id = ? AND t.status IN (?, ?)');
                 $stmt->execute([$r['id'], TX_ACCEPTED, TX_COMPLETED]);
                 $donors = $stmt->fetchAll();
+                // Donors who accepted but have not donated yet
+                $waiting_donors = 0;
+                foreach ($donors as $d) {
+                    if ($d['tx_status'] == TX_ACCEPTED) {
+                        $waiting_donors++;
+                    }
+                }
                 ?>
               <li class="py-4">
                 <div class="flex flex-wrap items-start justify-between gap-2">
@@ -201,11 +214,11 @@ require 'includes/header.php';
                 <?php } ?>
 
                 <div class="mt-3 flex gap-2">
-                  <?php if ($r['status'] == REQ_ONGOING || $r['status'] == REQ_ACCEPTED) { ?>
+                  <?php if ($waiting_donors > 0 && ($r['status'] == REQ_ONGOING || $r['status'] == REQ_ACCEPTED)) { ?>
                     <form method="post" action="dashboard.php">
                       <input type="hidden" name="action" value="complete_request">
                       <input type="hidden" name="id" value="<?= (int) $r['id'] ?>">
-                      <button type="submit" class="rounded-lg bg-green-600 px-3 py-1 text-xs font-semibold text-white hover:bg-green-700">Mark completed</button>
+                      <button type="submit" class="rounded-lg bg-green-600 px-3 py-1 text-xs font-semibold text-white hover:bg-green-700">Confirm donation</button>
                     </form>
                   <?php } ?>
                   <?php if ($r['status'] == REQ_PENDING || $r['status'] == REQ_ONGOING || $r['status'] == REQ_ACCEPTED) { ?>

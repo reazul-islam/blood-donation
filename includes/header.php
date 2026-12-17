@@ -50,7 +50,7 @@ if ($is_admin) {
 
       <div class="hidden items-center gap-3 md:flex">
         <?php if ($current_user) { ?>
-          <a href="notifications.php" class="text-sm font-medium text-gray-700 hover:text-brand-600">Notifications<?php if ($unread_count > 0) { ?> <span class="rounded-full bg-brand-600 px-2 py-0.5 text-xs font-semibold text-white"><?= $unread_count ?></span><?php } ?></a>
+          <a href="notifications.php" class="relative rounded-lg p-2 text-gray-700 hover:bg-gray-100 hover:text-brand-600" aria-label="Notifications<?= $unread_count > 0 ? ' (' . $unread_count . ' unread)' : '' ?>"><svg class="h-6 w-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M14.857 17.082a23.848 23.848 0 0 0 5.454-1.31A8.967 8.967 0 0 1 18 9.75V9A6 6 0 0 0 6 9v.75a8.967 8.967 0 0 1-2.312 6.022c1.733.64 3.56 1.085 5.455 1.31m5.714 0a24.255 24.255 0 0 1-5.714 0m5.714 0a3 3 0 1 1-5.714 0"/></svg><?php if ($unread_count > 0) { ?><span class="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-brand-600 px-1 text-xs font-semibold text-white"><?= $unread_count > 99 ? '99+' : $unread_count ?></span><?php } ?></a>
           <a href="<?= $dashboard_url ?>" class="text-sm font-medium text-gray-700 hover:text-brand-600">My Dashboard</a>
           <a href="logout.php" class="rounded-lg bg-brand-600 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-700">Logout</a>
         <?php } else { ?>
@@ -58,6 +58,10 @@ if ($is_admin) {
           <a href="register.php" class="rounded-lg bg-brand-600 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-700">Become a Donor</a>
         <?php } ?>
       </div>
+
+      <?php if ($current_user) { ?>
+        <a href="notifications.php" class="relative ml-auto mr-1 rounded-lg p-2 text-gray-700 hover:bg-gray-100 md:hidden" aria-label="Notifications<?= $unread_count > 0 ? ' (' . $unread_count . ' unread)' : '' ?>"><svg class="h-6 w-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M14.857 17.082a23.848 23.848 0 0 0 5.454-1.31A8.967 8.967 0 0 1 18 9.75V9A6 6 0 0 0 6 9v.75a8.967 8.967 0 0 1-2.312 6.022c1.733.64 3.56 1.085 5.455 1.31m5.714 0a24.255 24.255 0 0 1-5.714 0m5.714 0a3 3 0 1 1-5.714 0"/></svg><?php if ($unread_count > 0) { ?><span class="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-brand-600 px-1 text-xs font-semibold text-white"><?= $unread_count > 99 ? '99+' : $unread_count ?></span><?php } ?></a>
+      <?php } ?>
 
       <button id="menu-btn" class="rounded-lg p-2 text-gray-700 hover:bg-gray-100 md:hidden" aria-label="Open menu">
         <svg class="h-6 w-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
