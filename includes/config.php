@@ -1,4 +1,33 @@
 <?php
+// Local development: load variables from the .env file in the project root.
+// Real environment variables (set by CI/CD) are never overwritten.
+function load_env_file($path)
+{
+    if (!is_readable($path)) {
+        return;
+    }
+
+    foreach (file($path, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES) as $line) {
+        $line = trim($line);
+
+        // Skip comments and lines without "="
+        if ($line === '' || $line[0] === '#' || strpos($line, '=') === false) {
+            continue;
+        }
+
+        // Split "NAME=value" and remove optional quotes around the value
+        list($name, $value) = explode('=', $line, 2);
+        $name  = trim($name);
+        $value = trim($value, " \t\"'");
+
+        if (getenv($name) === false) {
+            putenv($name . '=' . $value);
+        }
+    }
+}
+
+load_env_file(__DIR__ . '/../.env');
+
 // Read an environment variable. If it is not set, use the default value.
 // (An empty value like DB_PASS="" is allowed and is NOT replaced by the default.)
 function env_or($name, $default)
