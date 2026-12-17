@@ -1,9 +1,19 @@
 <?php
-// Database settings (Laravel Herd defaults). Change them if yours are different.
-define('DB_HOST', '127.0.0.1');
-define('DB_NAME', 'blood_donations');
-define('DB_USER', 'root');
-define('DB_PASS', 'admin');
+// Read an environment variable. If it is not set, use the default value.
+// (An empty value like DB_PASS="" is allowed and is NOT replaced by the default.)
+function env_or($name, $default)
+{
+    $value = getenv($name);
+    return $value === false ? $default : $value;
+}
+
+// Database settings. CI/CD sets DB_HOST, DB_PORT, DB_NAME, DB_USER, DB_PASS.
+// The defaults below are for local Laravel Herd.
+define('DB_HOST', env_or('DB_HOST', '127.0.0.1'));
+define('DB_PORT', env_or('DB_PORT', '3306'));
+define('DB_NAME', env_or('DB_NAME', 'blood_donations'));
+define('DB_USER', env_or('DB_USER', 'root'));
+define('DB_PASS', env_or('DB_PASS', 'admin'));
 
 define('SITE_NAME', 'Blood Care');
 
