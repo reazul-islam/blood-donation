@@ -168,7 +168,7 @@ require 'includes/header.php';
                 <td class="py-3 pr-4"><?= e($d['mobile_no']) ?></td>
                 <td class="py-3 pr-4 font-semibold text-brand-600"><?= e($d['blood_group']) ?></td>
                 <td class="py-3 pr-4"><?= e($d['area_name'] ?: '-') ?></td>
-                <td class="py-3 pr-4 whitespace-nowrap"><?= e($d['last_donation_date'] ?: 'Never') ?></td>
+                <td class="py-3 pr-4 whitespace-nowrap"><?= e(format_date($d['last_donation_date'], 'Never')) ?></td>
                 <td class="py-3 pr-4">
                   <?php if (is_donor_available($d)) { ?>
                     <span class="rounded-full bg-green-100 px-2 py-0.5 text-xs font-semibold text-green-700">Available</span>

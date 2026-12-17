@@ -178,7 +178,7 @@ require 'includes/header.php';
                 <td class="py-3 pr-4 font-semibold text-brand-600"><?= e($r['blood_group']) ?> &times; <?= e($r['quantity']) ?></td>
                 <td class="py-3 pr-4"><?= e($r['area_name']) ?></td>
                 <td class="py-3 pr-4"><?= e($r['patient_problem'] ?: '-') ?></td>
-                <td class="py-3 pr-4 whitespace-nowrap"><?= e($r['donation_date']) ?><?= $r['time'] ? '<br><span class="text-gray-400">' . e(substr($r['time'], 0, 5)) . '</span>' : '' ?></td>
+                <td class="py-3 pr-4 whitespace-nowrap"><?= e(format_date($r['donation_date'])) ?><?= $r['time'] ? '<br><span class="text-gray-400">' . e(format_time($r['time'])) . '</span>' : '' ?></td>
                 <td class="py-3 pr-4"><?= (int) $r['donor_count'] ?> / <?= (int) $r['quantity'] ?></td>
                 <td class="py-3 pr-4"><?= request_status_badge($r['status']) ?></td>
                 <td class="py-3">

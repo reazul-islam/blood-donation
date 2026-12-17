@@ -126,7 +126,7 @@ require 'includes/header.php';
 
         <dl class="mt-6 space-y-3 text-sm">
           <div class="flex justify-between"><dt class="text-gray-500">Mobile</dt><dd class="font-medium"><?= e($user['mobile_no']) ?></dd></div>
-          <div class="flex justify-between"><dt class="text-gray-500">Last donation</dt><dd class="font-medium"><?= e($user['last_donation_date'] ?: 'never') ?></dd></div>
+          <div class="flex justify-between"><dt class="text-gray-500">Last donation</dt><dd class="font-medium"><?= e(format_date($user['last_donation_date'], 'never')) ?></dd></div>
           <div class="flex justify-between">
             <dt class="text-gray-500">Verified</dt>
             <dd class="font-medium"><?= $user['is_verified'] ? 'Yes' : 'Not yet' ?></dd>
@@ -164,7 +164,7 @@ require 'includes/header.php';
             <?php if ($can_donate_now) { ?>
               <p class="mt-1 text-xl font-extrabold text-green-600">Now</p>
             <?php } else { ?>
-              <p class="mt-1 text-xl font-extrabold text-orange-500"><?= e($next_date) ?></p>
+              <p class="mt-1 text-xl font-extrabold text-orange-500"><?= e(format_date($next_date)) ?></p>
             <?php } ?>
           </div>
         </div>
@@ -186,7 +186,7 @@ require 'includes/header.php';
               <li class="py-4">
                 <div class="flex flex-wrap items-start justify-between gap-2">
                   <div>
-                    <p class="font-medium"><?= e($r['blood_group']) ?> &middot; <?= e($r['quantity']) ?> bag(s) &middot; <?= e($r['area_name']) ?> &middot; <?= e($r['donation_date']) ?></p>
+                    <p class="font-medium"><?= e($r['blood_group']) ?> &middot; <?= e($r['quantity']) ?> bag(s) &middot; <?= e($r['area_name']) ?> &middot; <?= e(format_date($r['donation_date'])) ?></p>
                     <p class="text-gray-500"><?= e($r['patient_problem']) ?></p>
                   </div>
                   <?= request_status_badge($r['status']) ?>
@@ -241,7 +241,7 @@ require 'includes/header.php';
               <tbody class="divide-y divide-gray-50">
                 <?php foreach ($my_donations as $d) { ?>
                   <tr>
-                    <td class="py-3 pr-4 whitespace-nowrap"><?= e($d['donation_date']) ?><?= $d['time'] ? ' ' . e(substr($d['time'], 0, 5)) : '' ?></td>
+                    <td class="py-3 pr-4 whitespace-nowrap"><?= e(format_date($d['donation_date'])) ?><?= $d['time'] ? ' ' . e(format_time($d['time'])) : '' ?></td>
                     <td class="py-3 pr-4"><?= e($d['patient_problem']) ?><br><span class="text-gray-400"><?= e($d['area_name']) ?></span></td>
                     <td class="py-3 pr-4"><?= e($d['seeker_name']) ?><br><a href="tel:<?= e($d['seeker_mobile']) ?>" class="text-brand-600"><?= e($d['seeker_mobile']) ?></a></td>
                     <td class="py-3 pr-4"><?= e(tx_status_label($d['tx_status'])) ?></td>
@@ -272,7 +272,7 @@ require 'includes/header.php';
               <li class="flex flex-wrap items-center justify-between gap-2 py-3">
                 <div>
                   <p class="font-medium"><?= e($r['patient_problem']) ?></p>
-                  <p class="text-gray-500"><?= e($r['area_name']) ?> &middot; <?= e($r['donation_date']) ?> &middot; <?= e($r['quantity']) ?> bag(s)</p>
+                  <p class="text-gray-500"><?= e($r['area_name']) ?> &middot; <?= e(format_date($r['donation_date'])) ?> &middot; <?= e($r['quantity']) ?> bag(s)</p>
                 </div>
                 <a href="requests.php?group=<?= urlencode($r['blood_group']) ?>" class="rounded-lg bg-brand-600 px-4 py-1.5 text-xs font-semibold text-white hover:bg-brand-700">View</a>
               </li>

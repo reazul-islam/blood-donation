@@ -58,7 +58,7 @@ require 'includes/header.php';
         <li class="flex items-start justify-between gap-4 rounded-2xl bg-white p-4 shadow-sm">
           <div>
             <p class="text-sm font-medium text-gray-900"><?= e($n['message']) ?></p>
-            <p class="mt-1 text-xs text-gray-400"><?= e($n['created_at']) ?></p>
+            <p class="mt-1 text-xs text-gray-400"><?= e(format_datetime($n['created_at'])) ?></p>
             <?php if ($n['donation_request_id']) { ?>
               <a href="requests.php?request=<?= (int) $n['donation_request_id'] ?>#request-<?= (int) $n['donation_request_id'] ?>" class="mt-2 inline-block text-sm font-semibold text-brand-600 hover:underline">View blood request</a>
             <?php } ?>

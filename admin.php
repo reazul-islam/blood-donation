@@ -104,7 +104,7 @@ require 'includes/header.php';
                 <td class="py-3 pr-4"><?= e($r['seeker_name']) ?><br><span class="text-gray-400"><?= e($r['seeker_mobile']) ?></span></td>
                 <td class="py-3 pr-4 font-semibold text-brand-600"><?= e($r['blood_group']) ?> &times; <?= e($r['quantity']) ?></td>
                 <td class="py-3 pr-4"><?= e($r['area_name']) ?></td>
-                <td class="py-3 pr-4 whitespace-nowrap"><?= e($r['donation_date']) ?></td>
+                <td class="py-3 pr-4 whitespace-nowrap"><?= e(format_date($r['donation_date'])) ?></td>
                 <td class="py-3 pr-4"><?= request_status_badge($r['status']) ?></td>
                 <td class="py-3">
                   <?php if ($r['status'] != REQ_COMPLETED && $r['status'] != REQ_CANCELLED) { ?>

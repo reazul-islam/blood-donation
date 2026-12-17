@@ -65,12 +65,12 @@ require 'includes/header.php';
       <dl class="mt-6 grid gap-4 text-sm sm:grid-cols-2 lg:grid-cols-3">
         <div><dt class="text-gray-500">Mobile</dt><dd class="font-medium text-gray-900"><?= e($donor['mobile_no']) ?></dd></div>
         <div><dt class="text-gray-500">Area</dt><dd class="font-medium text-gray-900"><?= e($donor['area_name'] ?: '-') ?></dd></div>
-        <div><dt class="text-gray-500">Date of birth</dt><dd class="font-medium text-gray-900"><?= e($donor['dob'] ?: '-') ?></dd></div>
+        <div><dt class="text-gray-500">Date of birth</dt><dd class="font-medium text-gray-900"><?= e(format_date($donor['dob'])) ?></dd></div>
         <div><dt class="text-gray-500">NID</dt><dd class="font-medium text-gray-900"><?= e($donor['nid'] ?: '-') ?></dd></div>
         <div><dt class="text-gray-500">Status</dt><dd class="font-medium text-gray-900"><?= e($user_status[$donor['status']] ?? 'Unknown') ?></dd></div>
         <div><dt class="text-gray-500">Verified</dt><dd class="font-medium text-gray-900"><?= $donor['is_verified'] ? 'Yes' : 'No' ?></dd></div>
-        <div><dt class="text-gray-500">Last donation</dt><dd class="font-medium text-gray-900"><?= e($donor['last_donation_date'] ?: 'Never') ?></dd></div>
-        <div><dt class="text-gray-500">Can donate again</dt><dd class="font-medium text-gray-900"><?= e($next_date ?: 'Now') ?></dd></div>
+        <div><dt class="text-gray-500">Last donation</dt><dd class="font-medium text-gray-900"><?= e(format_date($donor['last_donation_date'], 'Never')) ?></dd></div>
+        <div><dt class="text-gray-500">Can donate again</dt><dd class="font-medium text-gray-900"><?= e(format_date($next_date, 'Now')) ?></dd></div>
         <div>
           <dt class="text-gray-500">Availability</dt>
           <dd class="font-medium text-gray-900"><?= is_donor_available($donor) ? 'Available' : 'Not available' ?></dd>
@@ -121,8 +121,8 @@ require 'includes/header.php';
                   </td>
                   <td class="py-3 pr-4 font-semibold text-brand-600"><?= e($h['blood_group']) ?></td>
                   <td class="py-3 pr-4"><?= e($h['area_name'] ?: '-') ?></td>
-                  <td class="py-3 pr-4 whitespace-nowrap"><?= e($h['donation_date']) ?></td>
-                  <td class="py-3 pr-4 whitespace-nowrap"><?= e(substr($h['accepted_at'], 0, 10)) ?></td>
+                  <td class="py-3 pr-4 whitespace-nowrap"><?= e(format_date($h['donation_date'])) ?></td>
+                  <td class="py-3 pr-4 whitespace-nowrap"><?= e(format_date($h['accepted_at'])) ?></td>
                   <td class="py-3 pr-4"><?= e(tx_status_label($h['tx_status'])) ?></td>
                   <td class="py-3"><?= request_status_badge($h['request_status']) ?></td>
                 </tr>
