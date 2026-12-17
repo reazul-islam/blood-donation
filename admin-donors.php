@@ -162,7 +162,9 @@ require 'includes/header.php';
             <?php foreach ($donors as $i => $d) { ?>
               <tr>
                 <td class="py-3 pr-4 text-gray-400"><?= $offset + $i + 1 ?></td>
-                <td class="py-3 pr-4 font-medium text-gray-900"><?= e($d['name']) ?></td>
+                <td class="py-3 pr-4 font-medium">
+                  <a href="admin-donor-view.php?id=<?= (int) $d['id'] ?>" class="text-brand-700 hover:underline"><?= e($d['name']) ?></a>
+                </td>
                 <td class="py-3 pr-4"><?= e($d['mobile_no']) ?></td>
                 <td class="py-3 pr-4 font-semibold text-brand-600"><?= e($d['blood_group']) ?></td>
                 <td class="py-3 pr-4"><?= e($d['area_name'] ?: '-') ?></td>
